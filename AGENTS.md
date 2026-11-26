@@ -54,6 +54,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `.agents/skills/spec` (`/spec`) designs a spec and saves it as `specs/NN-slug.md`; `.agents/skills/spec-impl` (`/spec-impl`) refuses to run unless the status means "Approved"/"Aprobado", then creates branch `spec-NN-slug`. `specs/` does not exist yet — the first spec is `01-`.
 - Those skills forbid writing code during `/spec` and forbid auto-committing during implementation: write code, show the diff, let the user commit.
 - Specs, UI copy and commit messages are in Spanish; match the existing files.
+- **Especificaciones de base de datos:** cualquier spec que cree o modifique tablas, columnas, tipos `enum`, RLS, triggers o seed de Supabase debe guardarse en la carpeta `specs/database/NN-slug.md` (no en `specs/` directamente). El número secuencial sigue la misma numeración de `specs/`.
+
+## Organizar specs de base de datos
+
+- `specs/database/` — specs de esquema de Supabase (tablas, enums, RLS, triggers, seed).
+- `specs/` — specs de UI, componentes, flujos de navegación y funcionalidad de Next.js.
 
 ## Spec Driven Development - Skills
 
