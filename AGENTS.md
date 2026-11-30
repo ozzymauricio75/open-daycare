@@ -27,6 +27,49 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Reglas clave de Supabase: habilitar RLS en toda tabla expuesta (`public` por defecto); nunca usar `user_metadata` para autorización (usa `app_metadata`); `auth.role()` está deprecado, usar `TO authenticated` + predicado de propiedad en `USING`; las vistas saltan RLS por defecto (`WITH (security_invoker = true)` en PG 15+); `SECURITY DEFINER` salta RLS, preferir `SECURITY INVOKER`; nunca exponer `service_role` en público.
 - Flujo de cambios de esquema: **SIEMPRE usar migraciones imperativas** (`supabase migration new <name>`) cada vez que se manipula la base de datos (crear/alterar tablas, columnas, índices, RLS, seed, etc.). Nunca usar esquemas declarativos (`supabase/schemas/`) para cambios de esquema. Iterar con `execute_sql` / `supabase db query` (NO `apply_migration` para cambiar esquema local). Al commitear: `supabase db advisors`, revisar checklist de seguridad, `supabase db pull <nombre> --local --yes`, `supabase migration list --local`.
 
+## Supabase — paquetes oficiales para Next.js (@supabase/ssr)
+
+Se usan los paquetes propios de Supabase para interactuar con la base de datos desde la aplicación Next.js:
+
+- `@supabase/supabase-js` — cliente genérico de Supabase.
+- `@supabase/ssr` — helpers de rendering en servidor (`createServerClient`, `createBrowserClient`) para Next.js App Router.
+
+Clientes creados:
+
+- `utils/supabase/server.ts` — `createClient(cookieStore)` para Server Components (usa `cookies()` de `next/headers`).
+- `utils/supabase/client.ts` — `createClient()` para Client Components (usa `createBrowserClient`).
+- `utils/supabase/middleware.ts` — `createClient(request)` para el middleware de sesión (usa `createServerClient` con cookies de la request).
+- `middleware.ts` (raíz) — middleware de Next.js que refresca las cookies de sesión en cada request.
+
+Variables de entorno (`.env.local`, gitignorado):
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://wosdqdlsabazneursjjm.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_w_LkZUC9JVYihjmVA5U7nQ_p3s7zbWW
+```
+
+Uso en Server Component:
+
+```ts
+import { createClient } from '@/utils/supabase/server'
+import { cookies } from 'next/headers'
+
+const cookieStore = await cookies()
+const supabase = createClient(cookieStore)
+const { data } = await supabase.from('tabla').select()
+```
+
+Uso en Client Component:
+
+```ts
+import { createClient } from '@/utils/supabase/client'
+const supabase = createClient()
+```
+
+Contexto de documentación: usar Context7 MCP con `@supabase/ssr` para consultar la API oficial (`createServerClient`, `createBrowserClient`, opciones `cookies.getAll`/`setAll`).
+
+Importante: nunca exponer `service_role` ni secret key en clientes públicos; usar claves publicables (`NEXT_PUBLIC_*`) para el frontend (cualquier `NEXT_PUBLIC_` va al navegador).
+
 ## Commands
 
 - `npm run dev` — Turbopack dev server on :3000. Also rewrites the managed `AGENTS.md` block.
