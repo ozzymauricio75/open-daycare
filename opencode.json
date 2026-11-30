@@ -8,7 +8,7 @@
     }
   },
   "references": {
-    "docs": {
+    "db-schema": {
       "path": "../07-DB-Schema",
       "description": "Esquema de base de datos para la aplicación, tablas, columnas y referencias a crear, esto no esta implemnentado de la base de datos, solo es de referencia para el desarrollo de la aplicación."
     },
