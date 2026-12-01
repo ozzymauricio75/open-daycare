@@ -1,6 +1,6 @@
 # SPEC 01 — Tabla `users` y sus enumeraciones, con usuario staff de prueba
 
-> **Status:** Implementado
+> **Status:** Aprobado
 > **Depends on:** Ninguna (la tabla `daycares` ya existe)
 > **Date:** 2026-11-28
 > **Objective:** Crear la tabla `users` vinculada a Supabase Auth con sus enumeraciones `user_role` y `user_status`, RLS, y un usuario staff de prueba (ozzymauricio75@gmail.com / Abc123456.+) para poder probar la app.
