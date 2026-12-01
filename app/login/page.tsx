@@ -1,6 +1,20 @@
+"use client";
+
+import { useActionState } from "react";
+
 import { LOGIN_DEFAULT_EMAIL } from "@/app/_data/auth";
+import { login } from "@/app/_actions/login";
+
+type LoginState = {
+  error: string | null;
+};
 
 export default function LoginPage() {
+  const [state, formAction, isPending] = useActionState<LoginState, FormData>(
+    login,
+    { error: null }
+  );
+
   return (
     <div
       className="min-h-screen bg-[#FBF4EC] text-ink"
@@ -114,74 +128,93 @@ export default function LoginPage() {
             Ingresá para ver el día de hoy.
           </p>
 
+          {state.error && (
+            <p
+              className="mb-[18px] text-[13px] font-extrabold text-[#C5503A]"
+              style={{
+                marginBottom: "18px",
+                fontSize: "13px",
+                fontWeight: "800",
+                color: "#C5503A",
+              }}
+            >
+              {state.error}
+            </p>
+          )}
+
           <div className="text-[12px] font-extrabold tracking-[.7px] text-muted mb-[9px]">
             INGRESO
           </div>
 
-          <div className="text-[12px] font-extrabold tracking-[.7px] text-muted mb-[8px]">
-            EMAIL
-          </div>
-          <input
-            type="email"
-            defaultValue={LOGIN_DEFAULT_EMAIL}
-            className="w-full px-[16px] py-[14px] rounded-[14px] border-[1.5px] border-[#EADFD0] bg-surface text-ink text-[15px] mb-[18px]"
-            style={{
-              width: "100%",
-              padding: "14px 16px",
-              borderRadius: "14px",
-              border: "1.5px solid #EADFD0",
-              background: "#fff",
-              fontSize: "15px",
-              color: "#3F362E",
-              marginBottom: "18px",
-            }}
-          />
-          <div className="text-[12px] font-extrabold tracking-[.7px] text-muted mb-[8px]">
-            CONTRASEÑA
-          </div>
-          <input
-            type="password"
-            placeholder="••••••••"
-            className="w-full px-[16px] py-[14px] rounded-[14px] border-[1.5px] border-[#EADFD0] bg-surface text-ink text-[15px] mb-[10px]"
-            style={{
-              width: "100%",
-              padding: "14px 16px",
-              borderRadius: "14px",
-              border: "1.5px solid #EADFD0",
-              background: "#fff",
-              fontSize: "15px",
-              color: "#3F362E",
-              marginBottom: "10px",
-            }}
-          />
-          <div className="text-right mb-[20px]">
-            <a
-              href="#"
-              className="text-[13.5px] font-extrabold text-[#C5503A]"
-              style={{ color: "#C5503A", fontSize: "13.5px", fontWeight: "700" }}
-            >
-              ¿Olvidaste tu contraseña?
-            </a>
-          </div>
+          <form action={formAction}>
+            <div className="text-[12px] font-extrabold tracking-[.7px] text-muted mb-[8px]">
+              EMAIL
+            </div>
+            <input
+              type="email"
+              name="email"
+              defaultValue={LOGIN_DEFAULT_EMAIL}
+              className="w-full px-[16px] py-[14px] rounded-[14px] border-[1.5px] border-[#EADFD0] bg-surface text-ink text-[15px] mb-[18px]"
+              style={{
+                width: "100%",
+                padding: "14px 16px",
+                borderRadius: "14px",
+                border: "1.5px solid #EADFD0",
+                background: "#fff",
+                fontSize: "15px",
+                color: "#3F362E",
+                marginBottom: "18px",
+              }}
+            />
+            <div className="text-[12px] font-extrabold tracking-[.7px] text-muted mb-[8px]">
+              CONTRASEÑA
+            </div>
+            <input
+              type="password"
+              name="password"
+              placeholder="••••••••"
+              className="w-full px-[16px] py-[14px] rounded-[14px] border-[1.5px] border-[#EADFD0] bg-surface text-ink text-[15px] mb-[10px]"
+              style={{
+                width: "100%",
+                padding: "14px 16px",
+                borderRadius: "14px",
+                border: "1.5px solid #EADFD0",
+                background: "#fff",
+                fontSize: "15px",
+                color: "#3F362E",
+                marginBottom: "10px",
+              }}
+            />
+            <div className="text-right mb-[20px]">
+              <a
+                href="#"
+                className="text-[13.5px] font-extrabold text-[#C5503A]"
+                style={{ color: "#C5503A", fontSize: "13.5px", fontWeight: "700" }}
+              >
+                ¿Olvidaste tu contraseña?
+              </a>
+            </div>
 
-          <a
-            href="#"
-            className="block text-center w-full py-[15px] rounded-[15px] text-white font-extrabold text-[16px]"
-            style={{
-              display: "block",
-              textAlign: "center",
-              width: "100%",
-              padding: "15px",
-              borderRadius: "15px",
-              background: "linear-gradient(180deg,#F4977E,#EE8164)",
-              color: "#fff",
-              fontWeight: "800",
-              fontSize: "16px",
-              boxShadow: "0 10px 22px -8px rgba(238,129,100,.7)",
-            }}
-          >
-            Iniciar sesión
-          </a>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="block text-center w-full py-[15px] rounded-[15px] text-white font-extrabold text-[16px] disabled:opacity-70 disabled:pointer-events-none"
+              style={{
+                display: "block",
+                textAlign: "center",
+                width: "100%",
+                padding: "15px",
+                borderRadius: "15px",
+                background: "linear-gradient(180deg,#F4977E,#EE8164)",
+                color: "#fff",
+                fontWeight: "800",
+                fontSize: "16px",
+                boxShadow: "0 10px 22px -8px rgba(238,129,100,.7)",
+              }}
+            >
+              {isPending ? "Iniciando sesión…" : "Iniciar sesión"}
+            </button>
+          </form>
 
           <p className="mt-[24px] text-center text-[14.5px] text-muted">
             ¿Te invitó la guardería?{" "}

@@ -1,8 +1,11 @@
 'use client';
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { logout } from "@/app/_actions/logout";
 import { currentUser, room } from "@/app/_data/feed";
+import { createClient } from "@/utils/supabase/client";
 import {
   BellIcon,
   ChildrenIcon,
@@ -28,6 +31,9 @@ const navStateStyles = {
   inactive: "bg-transparent text-[#6e6359] font-semibold",
 };
 
+// Cliente de Supabase para el navegador: se usa para leer la sesión real.
+const supabase = createClient();
+
 export function Sidebar({
   onNuevaPublicacion,
 }: {
@@ -35,6 +41,39 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const isKids = pathname.startsWith("/kids");
+
+  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const [sessionRole, setSessionRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Muestra el correo y rol de quien inició sesión en el pie del sidebar.
+    const cargarSesion = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      const email = session?.user?.email ?? null;
+      setSessionEmail(email);
+      setSessionRole(email ? "Staff" : null);
+    };
+    cargarSesion();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        const email = session?.user?.email ?? null;
+        setSessionEmail(email);
+        setSessionRole(email ? "Staff" : null);
+      },
+    );
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const displayName = sessionEmail ?? currentUser.name;
+  const displayInitial = sessionEmail
+    ? sessionEmail.charAt(0).toUpperCase()
+    : currentUser.initial;
+  const displayRole = sessionRole ?? currentUser.role;
+
+  async function handleLogout() {
+    await logout();
+  }
 
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-none flex-col border-r border-line bg-surface px-4 py-6">
@@ -89,21 +128,22 @@ export function Sidebar({
       <div className="mt-[10px] border-t border-line pt-[14px]">
         <div className="flex items-center gap-[11px] px-2 py-1.5">
           <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-full bg-[#F2937A] font-display text-[16px] font-semibold text-white">
-            {currentUser.initial}
+            {displayInitial}
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-[14px] font-extrabold text-ink">
-              {currentUser.name}
+            <div className="text-[14px] font-extrabold text-ink truncate" title={displayName}>
+              {displayName}
             </div>
-            <div className="text-[12px] text-muted-2">{currentUser.role}</div>
+            <div className="text-[12px] text-muted-2">{displayRole}</div>
           </div>
-          <Link
-            href="#"
+          <button
+            type="button"
+            onClick={handleLogout}
             title="Cerrar sesión"
             className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-cream text-muted"
           >
             <LogoutIcon />
-          </Link>
+          </button>
         </div>
       </div>
     </aside>
