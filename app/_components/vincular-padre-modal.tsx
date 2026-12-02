@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useActionState, useCallback, useEffect, useState } from "react";
+
+import { sendInvitation } from "@/app/_actions/send-invitation";
 
 type Parentesco = "Mamá" | "Papá" | "Tutor/a";
 
-type FormData = {
+type InvitationFormData = {
   nombre: string;
   email: string;
 };
@@ -14,7 +16,7 @@ type FieldError = {
   email: boolean;
 };
 
-const EMPTY_FORM: FormData = {
+const EMPTY_FORM: InvitationFormData = {
   nombre: "",
   email: "",
 };
@@ -30,10 +32,14 @@ export function VincularPadreModal({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  const [state, formAction, isPending] = useActionState(
+    sendInvitation,
+    { error: null }
+  );
+
   const [parentesco, setParentesco] = useState<Parentesco>("Mamá");
-  const [form, setForm] = useState<FormData>(EMPTY_FORM);
+  const [form, setForm] = useState<InvitationFormData>(EMPTY_FORM);
   const [errors, setErrors] = useState<FieldError>(EMPTY_ERRORS);
-  const [submitting, setSubmitting] = useState(false);
 
   const handleParentescoChange = useCallback(
     (next: Parentesco) => {
@@ -77,12 +83,10 @@ export function VincularPadreModal({
       setErrors(nextErrors);
       if (hasError) return;
 
-      setSubmitting(true);
-      // Sin acción real: placeholder para futura lógica de envío
-      console.log("Enviar invitación:", { ...form, parentesco });
-      setSubmitting(false);
+      const formData = new FormData(e.currentTarget as HTMLFormElement);
+      formAction(formData);
     },
-    [form, parentesco]
+    [form, formAction]
   );
 
   // Cierre con la tecla Esc
@@ -168,7 +172,23 @@ export function VincularPadreModal({
             </span>
           </div>
 
+          {state.error && (
+            <p
+              className="mb-[12px] text-[11px] font-extrabold text-[#C5503A]"
+              style={{ marginBottom: "12px", fontSize: "11px", fontWeight: "800", color: "#C5503A" }}
+            >
+              {state.error}
+            </p>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-[18px]">
+            <input type="hidden" name="childName" value={kidNombre} />
+            <input
+              type="hidden"
+              name="relationship"
+              value={parentesco}
+            />
+
             {/* NOMBRE DEL PADRE/MADRE */}
             <div className="mb-[8px]">
               <label
@@ -178,6 +198,7 @@ export function VincularPadreModal({
               </label>
               <input
                 type="text"
+                name="nombre"
                 required
                 value={form.nombre}
                 onChange={handleNombreChange}
@@ -200,6 +221,7 @@ export function VincularPadreModal({
               </label>
               <input
                 type="email"
+                name="email"
                 required
                 value={form.email}
                 onChange={handleEmailChange}
@@ -259,7 +281,7 @@ export function VincularPadreModal({
             {/* CTA Enviar invitación */}
             <button
               type="submit"
-              disabled={submitting}
+              disabled={isPending}
               className={`flex items-center justify-center gap-[9px] w-full px-0 py-[14px] rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] text-[#fff] font-extrabold text-[15.5px] shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)] disabled:opacity-60 disabled:pointer-events-none`}
             >
               <svg
@@ -276,7 +298,7 @@ export function VincularPadreModal({
                 <path d="m22 2-7 20-4-9-9-4z" />
                 <path d="M22 2 11 13" />
               </svg>
-              Enviar invitación
+              {isPending ? "Enviando…" : "Enviar invitación"}
             </button>
           </form>
         </div>
