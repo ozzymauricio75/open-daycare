@@ -34,7 +34,7 @@ export function VincularPadreModal({
 }) {
   const [state, formAction, isPending] = useActionState(
     sendInvitation,
-    { error: null }
+    { error: null, errorCode: null }
   );
 
   const [parentesco, setParentesco] = useState<Parentesco>("Mamá");

@@ -6,6 +6,7 @@ import { Resend } from "resend";
 
 export type SendInvitationState = {
   error: string | null;
+  errorCode: string | null;
 };
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -29,7 +30,7 @@ export async function sendInvitation(
   const relationship = (formData.get("relationship") as string) || "";
 
   if (!nombre.trim() || !email.trim() || !childName.trim() || !relationship) {
-    return { error: "Completá todos los campos." };
+    return { error: "Completá todos los campos.", errorCode: "validation" };
   }
 
   const cookieStore = await cookies();
@@ -42,7 +43,7 @@ export async function sendInvitation(
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return { error: "Sesión no válida. Iniciá sesión de nuevo." };
+    return { error: "Sesión no válida. Iniciá sesión de nuevo.", errorCode: "session" };
   }
 
   const code = generateCode();
@@ -60,7 +61,16 @@ export async function sendInvitation(
 
   if (insertError) {
     console.error("Error creando invitación:", insertError);
-    return { error: "No se pudo crear la invitación. Verificá tu sesión e intentá de nuevo." };
+    const detail = insertError.message || "error desconocido";
+    const message =
+      insertError.message?.includes("row-level security") ||
+      insertError.message?.includes("new row violates row-level security")
+        ? `No tienes permisos para crear invitaciones (RLS). Detalle: ${detail}`
+        : insertError.message?.includes("relation") &&
+          insertError.message?.includes("does not exist")
+          ? `La tabla de invitaciones no existe. Ejecutá las migraciones de Supabase. Detalle: ${detail}`
+          : `No se pudo crear la invitación en la base de datos. Detalle: ${detail}`;
+    return { error: message, errorCode: "database" };
   }
 
   // Enviar correo con Resend
@@ -100,8 +110,22 @@ export async function sendInvitation(
   if (emailError) {
     // Si falla el correo, borramos la invitación para no dejar datos huérfanos
     await supabase.from("invitations").delete().eq("code", code);
-    return { error: "No se pudo enviar el correo de invitación. Intentá de nuevo." };
+    const resendMsg = String(emailError?.message || "");
+    let message = "No se pudo enviar el correo de invitación. Intentá de nuevo.";
+    if (resendMsg.includes("api key") || resendMsg.includes("API key")) {
+      message = "La API key de Resend no está configurada correctamente.";
+    } else if (
+      resendMsg.includes("domain") ||
+      resendMsg.includes("dominio") ||
+      resendMsg.includes("unverified") ||
+      resendMsg.includes("from")
+    ) {
+      message = "El dominio de correo no está verificado en Resend. Contactá al administrador.";
+    } else if (resendMsg.includes("email") || resendMsg.includes("correo")) {
+      message = "El correo de destino no es válido.";
+    }
+    return { error: message, errorCode: "email" };
   }
 
-  return { error: null };
+  return { error: null, errorCode: null };
 }
