@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ChevronIcon } from "@/app/_components/icons";
-import { ROOMS } from "@/app/_data/kids";
+import type { AddChildState } from "@/app/_actions/add-child";
+
+type Room = { id: string; name: string };
 
 type FormData = {
   nombre: string;
@@ -10,12 +12,14 @@ type FormData = {
   sala: string;
   alergias: string;
   notas: string;
+  fechaIngreso: string;
 };
 
 type FieldError = {
   nombre: boolean;
   fecha: boolean;
   sala: boolean;
+  fechaIngreso: boolean;
 };
 
 const EMPTY_FORM: FormData = {
@@ -24,9 +28,15 @@ const EMPTY_FORM: FormData = {
   sala: "",
   alergias: "",
   notas: "",
+  fechaIngreso: "",
 };
 
-const EMPTY_ERRORS: FieldError = { nombre: false, fecha: false, sala: false };
+const EMPTY_ERRORS: FieldError = {
+  nombre: false,
+  fecha: false,
+  sala: false,
+  fechaIngreso: false,
+};
 
 /**
  * Máscara de entrada tipo dd/mm/aaaa: solo dígitos, inserta barras tras el
@@ -57,11 +67,15 @@ function isValidFecha(fecha: string): boolean {
 export function KidsAddModal({
   open,
   onClose,
+  rooms,
   onSave,
+  actionState,
 }: {
   open: boolean;
   onClose: () => void;
+  rooms: Room[];
   onSave: (data: FormData) => void;
+  actionState: AddChildState | null;
 }) {
   const [form, setForm] = useState<FormData>(EMPTY_FORM);
   const [errors, setErrors] = useState<FieldError>(EMPTY_ERRORS);
@@ -88,6 +102,13 @@ export function KidsAddModal({
     []
   );
 
+  const handleFechaIngresoChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setForm((prev) => ({ ...prev, fechaIngreso: e.target.value }));
+    },
+    []
+  );
+
   const handleAlergiasChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       setForm((prev) => ({ ...prev, alergias: e.target.value }));
@@ -103,7 +124,12 @@ export function KidsAddModal({
   );
 
   const handleSave = useCallback(() => {
-    const nextErrors: FieldError = { nombre: false, fecha: false, sala: false };
+    const nextErrors: FieldError = {
+      nombre: false,
+      fecha: false,
+      sala: false,
+      fechaIngreso: false,
+    };
     let hasError = false;
 
     if (!form.nombre.trim()) {
@@ -119,6 +145,13 @@ export function KidsAddModal({
     }
     if (!form.sala) {
       nextErrors.sala = true;
+      hasError = true;
+    }
+    if (!form.fechaIngreso.trim()) {
+      nextErrors.fechaIngreso = true;
+      hasError = true;
+    } else if (!isValidFecha(form.fechaIngreso)) {
+      nextErrors.fechaIngreso = true;
       hasError = true;
     }
 
@@ -179,6 +212,14 @@ export function KidsAddModal({
           </button>
         </div>
 
+        {actionState?.error && (
+          <div className="px-[26px] pb-[8px]">
+            <span className="text-[12px] text-coral-deep bg-[#FBD8CC] px-[12px] py-[6px] rounded-[8px] block">
+              {actionState.error}
+            </span>
+          </div>
+        )}
+
         {/* Formulario */}
         <div className="p-[24px] pb-[26px]">
           {/* NOMBRE COMPLETO */}
@@ -235,9 +276,9 @@ export function KidsAddModal({
                   className={`w-full px-[16px] py-[13px] rounded-[14px] border-[1.5px] ${errors.sala ? "border-coral-deep" : "border-[#eadfd0]"} bg-white text-ink text-[15px] font-bold appearance-none cursor-pointer focus:border-coral-deep focus:ring-0 outline-none`}
                 >
                   <option value="">Seleccionar sala</option>
-                  {ROOMS.map((room) => (
-                    <option key={room.key} value={room.label}>
-                      {room.label}
+                  {rooms.map((room) => (
+                    <option key={room.id} value={room.name}>
+                      {room.name}
                     </option>
                   ))}
                 </select>
@@ -251,6 +292,27 @@ export function KidsAddModal({
                 </span>
               )}
             </div>
+          </div>
+
+          {/* FECHA DE INGRESO */}
+          <div className="mb-[18px]">
+            <label
+              className="text-[12px] font-extrabold tracking-[0.7px] text-muted mb-[8px] block uppercase"
+            >
+              FECHA DE INGRESO
+            </label>
+            <input
+              value={form.fechaIngreso}
+              onChange={handleFechaIngresoChange}
+              placeholder="dd/mm/aaaa"
+              maxLength={10}
+              className={`w-full px-[16px] py-[13px] rounded-[14px] border-[1.5px] ${errors.fechaIngreso ? "border-coral-deep" : "border-[#eadfd0]"} bg-white text-ink text-[15px] placeholder-[#b6a99b] focus:border-coral-deep focus:ring-0 outline-none`}
+            />
+            {errors.fechaIngreso && (
+              <span className="text-[11px] text-coral-deep mt-[4px] block">
+                Fecha inválida
+              </span>
+            )}
           </div>
 
           {/* ALERGIAS (ETIQUETAS) */}

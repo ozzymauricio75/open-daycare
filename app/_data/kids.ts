@@ -30,6 +30,7 @@ export type Kid = {
   colorAvatar: { bg: string; text: string };
   padresVinculados: number;
   notaAlergia?: string;
+  allergyTags?: string[];
   badge?: KidBadge;
   perfil: KidPerfil;
 };
