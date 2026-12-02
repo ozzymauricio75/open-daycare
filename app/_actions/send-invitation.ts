@@ -27,7 +27,15 @@ export async function sendInvitation(
   const nombre = (formData.get("nombre") as string) || "";
   const email = (formData.get("email") as string) || "";
   const childName = (formData.get("childName") as string) || "";
-  const relationship = (formData.get("relationship") as string) || "";
+  const relationshipRaw = (formData.get("relationship") as string) || "";
+
+  // Mapear valores del formulario a los valores de la base de datos
+  const relationshipMap: Record<string, string> = {
+    Mamá: "mama",
+    Papá: "papa",
+    "Tutor/a": "tutor",
+  };
+  const relationship = relationshipMap[relationshipRaw] || relationshipRaw;
 
   if (!nombre.trim() || !email.trim() || !childName.trim() || !relationship) {
     return { error: "Completá todos los campos.", errorCode: "validation" };
