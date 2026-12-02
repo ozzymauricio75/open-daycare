@@ -59,7 +59,8 @@ export async function sendInvitation(
   });
 
   if (insertError) {
-    return { error: "No se pudo crear la invitación. Intentá de nuevo." };
+    console.error("Error creando invitación:", insertError);
+    return { error: "No se pudo crear la invitación. Verificá tu sesión e intentá de nuevo." };
   }
 
   // Enviar correo con Resend
