@@ -1,6 +1,6 @@
 # SPEC 06 — Autenticación real con Supabase y protección de rutas
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02 (pantallas `/login` y `/activar-cuenta`), SPEC 07 (tabla `users`)
 > **Fecha:** 2026-11-30
 > **Objetivo:** Implementar inicio de sesión y cierre de sesión reales de email y contraseña contra Supabase Auth y proteger las rutas de la aplicación con Proxy de Next.js 16, redirigiendo a no autenticados a `/login` y a autenticados al home `/`.

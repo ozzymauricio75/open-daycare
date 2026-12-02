@@ -6,6 +6,28 @@ import { ProfileAvatar } from "@/app/_components/profile-avatar";
 import { VincularPadreModal } from "@/app/_components/vincular-padre-modal";
 import { useState } from "react";
 
+const ALERGIAS_ES: Record<string, string> = {
+  peanut: "Maní",
+  lactose: "Lactosa",
+  gluten: "Gluten",
+  huevo: "Huevo",
+  marisco: "Marisco",
+  soja: "Soja",
+  frutos_secos: "Frutos secos",
+  pescado: "Pescado",
+  apio: "Apio",
+  mostaza: "Mostaza",
+  sésamo: "Sésamo",
+  sulfitos: "Sulfitos",
+  altramuces: "Altramuces",
+  moluscos: "Moluscos",
+  ninguna: "Ninguna",
+};
+
+function traducirAlergia(tag: string): string {
+  return ALERGIAS_ES[tag.toLowerCase()] ?? tag;
+}
+
 export function KidProfileClient({ kid }: { kid: Kid }) {
   const [isVincularOpen, setIsVincularOpen] = useState(false);
 
@@ -51,7 +73,7 @@ export function KidProfileClient({ kid }: { kid: Kid }) {
             </Link>
           </div>
 
-          {kid.notaAlergia ? (
+          {kid.notaAlergia || kid.allergyTags?.length ? (
             <div className="rounded-[16px] bg-[#fbdad6] px-[18px] py-[16px]">
               <div className="flex gap-[14px]">
                 <div className="flex-none w-[40px] h-[40px] rounded-[11px] bg-[#f4a8a0] flex items-center justify-center">
@@ -75,6 +97,12 @@ export function KidProfileClient({ kid }: { kid: Kid }) {
                     Alergias y notas
                   </div>
                   <div className="text-[#b25249] text-[14.5px] leading-[1.5]">
+                    {kid.allergyTags?.length
+                      ? kid.allergyTags
+                          .map((t) => traducirAlergia(t))
+                          .join(", ")
+                      : ""}
+                    {kid.notaAlergia && kid.allergyTags?.length ? " · " : ""}
                     {kid.notaAlergia}
                   </div>
                 </div>
