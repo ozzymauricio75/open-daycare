@@ -162,7 +162,7 @@ export function KidProfileClient({ kid }: { kid: Kid }) {
             <div className="flex flex-col gap-[14px]">
               {kid.perfil.padres.map((padre) => (
                 <div
-                  key={padre.nombre}
+                  key={padre.email ?? padre.nombre}
                   className="flex items-center gap-[12px]"
                 >
                   <div
@@ -183,7 +183,9 @@ export function KidProfileClient({ kid }: { kid: Kid }) {
                       {padre.rol} ·{" "}
                       {padre.estado === "activa"
                         ? "activa"
-                        : "invitación enviada"}
+                        : padre.email
+                          ? padre.email
+                          : "invitación enviada"}
                     </div>
                   </div>
                   <span

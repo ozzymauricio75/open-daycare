@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import type { Kid } from "@/app/_data/kids";
+import type { Kid, Padre } from "@/app/_data/kids";
 import { createClient } from "@/utils/supabase/server";
 import { Sidebar } from "@/app/_components/sidebar";
 import { KidProfileClient } from "@/app/_components/kid-profile-client";
@@ -75,7 +75,7 @@ function formatearFechaES(fechaISO: string): string {
   return `${d} ${mes} ${a}`;
 }
 
-function toKid(c: ChildRow): Kid {
+function toKid(c: ChildRow, padres: Padre[]): Kid {
   return {
     id: c.id,
     slug: c.id,
@@ -84,7 +84,7 @@ function toKid(c: ChildRow): Kid {
     sala: salaNombre(c.rooms),
     inicial: c.full_name.charAt(0).toUpperCase(),
     colorAvatar: colorParaId(c.id),
-    padresVinculados: 0,
+    padresVinculados: padres.length,
     notaAlergia: c.medical_notes ?? undefined,
     allergyTags: c.allergy_tags ?? undefined,
     badge: undefined,
@@ -92,7 +92,7 @@ function toKid(c: ChildRow): Kid {
       fechaNacimiento: formatearFechaES(c.birth_date),
       sala: salaNombre(c.rooms),
       ingreso: formatearFechaES(c.enrolled_at),
-      padres: [],
+      padres,
     },
   };
 }
@@ -140,7 +140,91 @@ export default async function KidProfilePage({
     );
   }
 
-  const kid = toKid(child as ChildRow);
+  // Padres vinculados al niño: vínculos activos (parent_children -> users)
+  // e invitaciones pendientes (aún no registradas). Se lee en servidor; si
+  // falla (p. ej. RLS aún no aplicada), el perfil se renderiza sin padres
+  // en lugar de romperse.
+  let padres: Padre[] = [];
+  try {
+    const [linksRes, invRes] = await Promise.all([
+      supabase
+        .from("parent_children")
+        .select("parent_user_id, relationship")
+        .eq("child_name", child.full_name),
+      supabase
+        .from("invitations")
+        .select("id, email, full_name, relationship, created_at, used_at, expires_at")
+        .eq("child_name", child.full_name)
+        .is("used_at", null)
+        .gt("expires_at", new Date().toISOString()),
+    ]);
+
+    const links = linksRes.data ?? [];
+    const invitations = invRes.data ?? [];
+
+    // Deduplicar invitaciones pendientes por correo: si el mismo correo tiene
+    // varias invitaciones pendientes, solo se muestra una fila (la más reciente),
+    // en lugar de una fila por invitación.
+    const invitationsByEmail = new Map<string, (typeof invitations)[number]>();
+    for (const inv of invitations) {
+      const emailKey = (inv.email ?? "").trim().toLowerCase();
+      if (!emailKey) continue;
+      const existing = invitationsByEmail.get(emailKey);
+      if (
+        !existing ||
+        new Date(inv.created_at ?? inv.expires_at).getTime() >
+          new Date(existing.created_at ?? existing.expires_at).getTime()
+      ) {
+        invitationsByEmail.set(emailKey, inv);
+      }
+    }
+    const invitacionesUnicas = Array.from(invitationsByEmail.values());
+
+    const parentIds = links.map((l) => l.parent_user_id).filter(Boolean);
+    let usersById = new Map<string, string>();
+    if (parentIds.length > 0) {
+      const { data: users } = await supabase
+        .from("users")
+        .select("id, full_name")
+        .in("id", parentIds);
+      usersById = new Map((users ?? []).map((u) => [u.id, u.full_name]));
+    }
+
+    const rolEs = (relationship: string): Padre["rol"] =>
+      relationship === "mama"
+        ? "Mamá"
+        : relationship === "papa"
+          ? "Papá"
+          : "Tutor/a";
+
+    padres = [
+      ...links.map((l) => {
+        const full_name = usersById.get(l.parent_user_id) ?? "";
+        return {
+          nombre: full_name || "Padre vinculado",
+          rol: rolEs(l.relationship),
+          estado: "activa" as const,
+          inicial: (full_name || "P").charAt(0).toUpperCase(),
+          colorAvatar: colorParaId(l.parent_user_id),
+        };
+      }),
+      ...invitacionesUnicas.map((inv) => {
+        const nombre = inv.full_name ?? inv.email ?? "Padre invitado";
+        return {
+          nombre,
+          rol: rolEs(inv.relationship),
+          estado: "pendiente" as const,
+          inicial: nombre.charAt(0).toUpperCase(),
+          colorAvatar: colorParaId(inv.email ?? inv.id),
+          email: inv.email ?? undefined,
+        };
+      }),
+    ];
+  } catch {
+    padres = [];
+  }
+
+  const kid = toKid(child as ChildRow, padres);
 
   return (
     <div className="flex min-h-screen min-w-[900px] bg-cream">
