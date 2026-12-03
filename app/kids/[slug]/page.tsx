@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import type { Kid, Padre } from "@/app/_data/kids";
+import { currentUser } from "@/app/_data/feed";
 import { createClient } from "@/utils/supabase/server";
 import { Sidebar } from "@/app/_components/sidebar";
 import { KidProfileClient } from "@/app/_components/kid-profile-client";
@@ -105,6 +106,22 @@ export default async function KidProfilePage({
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
+  const { data: { session } } = await supabase.auth.getSession();
+
+  const user = session?.user
+    ? {
+        email: session.user.email ?? null,
+        name: session.user.user_metadata?.name ?? currentUser.name,
+        initial: (session.user.email ?? "").charAt(0).toUpperCase(),
+        role: session.user.user_metadata?.role ?? currentUser.role,
+      }
+    : {
+        email: null,
+        name: currentUser.name,
+        initial: currentUser.initial,
+        role: currentUser.role,
+      };
+
   const { data: child, error } = await supabase
     .from("children")
     .select(
@@ -127,7 +144,7 @@ export default async function KidProfilePage({
   if (error || !child) {
     return (
       <div className="flex min-h-screen min-w-[900px] bg-cream">
-        <Sidebar />
+        <Sidebar user={user} />
         <main className="h-screen min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[820px] px-10 pt-[34px] pb-20">
             <Link href="/kids" className="text-muted font-bold text-[14px]">
@@ -228,7 +245,7 @@ export default async function KidProfilePage({
 
   return (
     <div className="flex min-h-screen min-w-[900px] bg-cream">
-      <Sidebar />
+      <Sidebar user={user} />
 
       <main className="h-screen min-w-0 flex-1 overflow-y-auto">
         <KidProfileClient kid={kid} />

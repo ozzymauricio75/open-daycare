@@ -24,7 +24,7 @@ export default function LoginPage() {
         className="relative overflow-hidden flex flex-col justify-between p-[56px] text-white"
         style={{
           background:
-            "linear-gradient(155deg,#F6A98E 0%,#F2937A 45%,#EC7E62 100%)",
+            "linear-gradient(155deg,#D95F43 0%,#C44A33 45%,#AE3C28 100%)",
           color: "#fff",
         }}
       >
@@ -147,10 +147,11 @@ export default function LoginPage() {
           </div>
 
           <form action={formAction}>
-            <div className="text-[12px] font-extrabold tracking-[.7px] text-muted mb-[8px]">
+            <label htmlFor="login-email" className="text-[12px] font-extrabold tracking-[.7px] text-muted mb-[8px] block">
               EMAIL
-            </div>
+            </label>
             <input
+              id="login-email"
               type="email"
               name="email"
               defaultValue={LOGIN_DEFAULT_EMAIL}
@@ -166,10 +167,11 @@ export default function LoginPage() {
                 marginBottom: "18px",
               }}
             />
-            <div className="text-[12px] font-extrabold tracking-[.7px] text-muted mb-[8px]">
+            <label htmlFor="login-password" className="text-[12px] font-extrabold tracking-[.7px] text-muted mb-[8px] block">
               CONTRASEÑA
-            </div>
+            </label>
             <input
+              id="login-password"
               type="password"
               name="password"
               placeholder="••••••••"
@@ -188,8 +190,8 @@ export default function LoginPage() {
             <div className="text-right mb-[20px]">
               <a
                 href="#"
-                className="text-[13.5px] font-extrabold text-[#C5503A]"
-                style={{ color: "#C5503A", fontSize: "13.5px", fontWeight: "700" }}
+                className="text-[13.5px] font-extrabold text-[#A93E2A]"
+                style={{ color: "#A93E2A", fontSize: "13.5px", fontWeight: "700" }}
               >
                 ¿Olvidaste tu contraseña?
               </a>
@@ -220,8 +222,8 @@ export default function LoginPage() {
             ¿Te invitó la guardería?{" "}
             <a
               href="/activar-cuenta"
-              className="text-[#C5503A] font-extrabold"
-              style={{ color: "#C5503A", fontWeight: "800" }}
+              className="text-[#A93E2A] font-extrabold"
+              style={{ color: "#A93E2A", fontWeight: "800" }}
             >
               Activá tu cuenta
             </a>

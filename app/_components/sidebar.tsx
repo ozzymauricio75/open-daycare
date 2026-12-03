@@ -1,11 +1,9 @@
 'use client';
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/app/_actions/logout";
 import { currentUser, room } from "@/app/_data/feed";
-import { createClient } from "@/utils/supabase/client";
 import {
   BellIcon,
   ChildrenIcon,
@@ -16,12 +14,30 @@ import {
   UserIcon,
 } from "@/app/_components/icons";
 
+/** Usuario ya resuelto (viene del servidor o del hook de auth). */
+export type SidebarUser = {
+  email: string | null;
+  name: string;
+  initial: string;
+  role: string | null;
+};
+
+export interface SidebarProps {
+  user?: SidebarUser;
+  onNuevaPublicacion?: () => void;
+  onLogout?: () => void;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Datos estáticos de navegación (nivel de módulo, inmutables)        */
+/* ------------------------------------------------------------------ */
+
 const navItems = [
   { label: "Feed", href: "/", icon: HomeIcon },
   { label: "Niños", href: "/kids", icon: ChildrenIcon },
   { label: "Avisos", href: "#", icon: BellIcon },
   { label: "Mi cuenta", href: "#", icon: UserIcon },
-];
+] as const;
 
 const navItemStyles =
   "flex items-center gap-3 rounded-xl px-3 py-[11px] text-[14.5px]";
@@ -31,52 +47,113 @@ const navStateStyles = {
   inactive: "bg-transparent text-[#6e6359] font-semibold",
 };
 
-// Cliente de Supabase para el navegador: se usa para leer la sesión real.
-const supabase = createClient();
+/* ------------------------------------------------------------------ */
+/*  SidebarNav — responsabilidad: navegación activa                   */
+/* ------------------------------------------------------------------ */
 
-export function Sidebar({
-  onNuevaPublicacion,
-}: {
-  onNuevaPublicacion?: () => void;
-}) {
-  const pathname = usePathname();
+function SidebarNav({ pathname }: { pathname: string }) {
   const isKids = pathname.startsWith("/kids");
 
-  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
-  const [sessionRole, setSessionRole] = useState<string | null>(null);
+  return (
+    <nav className="flex flex-1 flex-col gap-1">
+      {navItems.map(({ label, href, icon: Icon }) => {
+        let active = false;
+        if (label === "Feed") {
+          active = pathname === "/";
+        } else if (label === "Niños") {
+          active = isKids;
+        }
 
-  useEffect(() => {
-    // Muestra el correo y rol de quien inició sesión en el pie del sidebar.
-    const cargarSesion = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      const email = session?.user?.email ?? null;
-      setSessionEmail(email);
-      setSessionRole(email ? "Staff" : null);
-    };
-    cargarSesion();
+        return (
+          <Link
+            key={href}                              // ✅ key estable (href, no label)
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`${navItemStyles} ${
+              active ? navStateStyles.active : navStateStyles.inactive
+            }`}
+          >
+            <Icon />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        const email = session?.user?.email ?? null;
-        setSessionEmail(email);
-        setSessionRole(email ? "Staff" : null);
-      },
-    );
-    return () => subscription.unsubscribe();
-  }, []);
+/* ------------------------------------------------------------------ */
+/*  SidebarUser — responsabilidad: perfil y logout                    */
+/* ------------------------------------------------------------------ */
 
-  const displayName = sessionEmail ?? currentUser.name;
-  const displayInitial = sessionEmail
-    ? sessionEmail.charAt(0).toUpperCase()
-    : currentUser.initial;
-  const displayRole = sessionRole ?? currentUser.role;
+function SidebarUser({
+  user,
+  onLogout,
+}: {
+  user?: SidebarUser;
+  onLogout?: () => void;
+}) {
+  const displayName = user?.name ?? currentUser.name;
+  const displayInitial = user?.initial ?? currentUser.initial;
+  const displayRole = user?.role ?? currentUser.role;
 
   async function handleLogout() {
-    await logout();
+    if (onLogout) {
+      await onLogout();
+    } else {
+      await logout();
+    }
   }
 
   return (
+    <div className="mt-[10px] border-t border-line pt-[14px]">
+      <div className="flex items-center gap-[11px] px-2 py-1.5">
+        <span
+          className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-full bg-[#F2937A] font-display text-[16px] font-semibold text-white"
+        >
+          {displayInitial}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div
+            className="text-[14px] font-extrabold text-ink truncate"
+            title={displayName}
+          >
+            {displayName}
+          </div>
+          {user?.email && (
+            <div className="text-[11px] text-muted-2 truncate" title={user.email}>
+              {user.email}
+            </div>
+          )}
+          <div className="text-[12px] text-muted-2">{displayRole}</div>
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          title="Cerrar sesión"
+          className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-cream text-muted"
+        >
+          <LogoutIcon />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sidebar — presentación (una sola responsabilidad)                 */
+/* ------------------------------------------------------------------ */
+
+export function Sidebar({
+  user,
+  onNuevaPublicacion,
+  onLogout,
+}: SidebarProps) {
+  const pathname = usePathname();
+
+  return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-none flex-col border-r border-line bg-surface px-4 py-6">
+      {/* Branding / logo */}
       <Link href="#" className="flex items-center gap-[11px] px-2 pt-1 pb-[22px]">
         <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-xl bg-[linear-gradient(155deg,#F8C3A8,#F2937A)] text-white">
           <SunIcon />
@@ -91,6 +168,7 @@ export function Sidebar({
         </span>
       </Link>
 
+      {/* Acción: nueva publicación */}
       <button
         type="button"
         onClick={onNuevaPublicacion}
@@ -100,52 +178,11 @@ export function Sidebar({
         Nueva publicación
       </button>
 
-      <nav className="flex flex-1 flex-col gap-1">
-        {navItems.map(({ label, href, icon: Icon }) => {
-          let active = false;
-          if (label === "Feed") {
-            active = pathname === "/";
-          } else if (label === "Niños") {
-            active = isKids;
-          }
+      {/* Navegación */}
+      <SidebarNav pathname={pathname} />
 
-          return (
-            <Link
-              key={label}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`${navItemStyles} ${
-                active ? navStateStyles.active : navStateStyles.inactive
-              }`}
-            >
-              <Icon />
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="mt-[10px] border-t border-line pt-[14px]">
-        <div className="flex items-center gap-[11px] px-2 py-1.5">
-          <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-full bg-[#F2937A] font-display text-[16px] font-semibold text-white">
-            {displayInitial}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="text-[14px] font-extrabold text-ink truncate" title={displayName}>
-              {displayName}
-            </div>
-            <div className="text-[12px] text-muted-2">{displayRole}</div>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            title="Cerrar sesión"
-            className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-cream text-muted"
-          >
-            <LogoutIcon />
-          </button>
-        </div>
-      </div>
+      {/* Perfil de usuario */}
+      <SidebarUser user={user} onLogout={onLogout} />
     </aside>
   );
 }
