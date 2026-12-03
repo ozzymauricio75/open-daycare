@@ -1,12 +1,43 @@
 import Link from "next/link";
 import type { Kid } from "@/app/_data/kids";
-import { padresSubtitle } from "@/app/_data/kids";
 import { ProfileAvatar } from "@/app/_components/profile-avatar";
 import { ChevronIcon } from "@/app/_components/icons";
 
-export function ChildCard({ kid, href }: { kid: Kid; href: string }) {
-  const padresText = padresSubtitle(kid.padresVinculados);
+/**
+ * ChildBadge — una sola responsabilidad: renderizar la etiqueta de estado del niño.
+ * Los colores vienen de datos (kid.badge), por eso solo aquí se usan estilos en
+ * línea dinámicos, aislados del resto de la tarjeta.
+ */
+function ChildBadge({ badge }: { badge: NonNullable<Kid["badge"]> }) {
+  return (
+    <span
+      className="flex-none text-[11px] font-extrabold"
+      style={{
+        padding: "5px 9px",
+        borderRadius: "999px",
+        backgroundColor: badge.bg,
+        color: badge.textColor,
+      }}
+    >
+      {badge.text}
+    </span>
+  );
+}
 
+export function ChildCard({
+  kid,
+  href,
+  padresText,
+}: {
+  kid: Kid;
+  href: string;
+  /**
+   * Texto de padres vinculados (ej. "2 padres vinculados").
+   * Se recibe como prop para separar la lógica de datos de la presentación.
+   * El llamador (página) lo computa con padresSubtitle(kid.padresVinculados).
+   */
+  padresText: string;
+}) {
   return (
     <Link
       href={href}
@@ -22,17 +53,7 @@ export function ChildCard({ kid, href }: { kid: Kid; href: string }) {
         </div>
       </div>
       {kid.badge ? (
-        <span
-          className="flex-none text-[11px] font-extrabold"
-          style={{
-            padding: "5px 9px",
-            borderRadius: "999px",
-            backgroundColor: kid.badge.bg,
-            color: kid.badge.textColor,
-          }}
-        >
-          {kid.badge.text}
-        </span>
+        <ChildBadge badge={kid.badge} />
       ) : (
         <ChevronIcon className="text-[#cbb89f]" />
       )}

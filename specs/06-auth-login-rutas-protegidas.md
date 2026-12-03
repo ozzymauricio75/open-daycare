@@ -64,10 +64,10 @@ Cada paso deja el sistema funcional y commitable por separado.
 - [ ] Un usuario autenticado que acceda a `/login` o `/activar-cuenta` es redirigido a `/`.
 - [ ] `/login` y `/activar-cuenta` siguen siendo públicas (no requieren sesión).
 - [ ] Mientras se resuelve la sesión se muestra un indicador de carga.
-- [ ] `npm run lint` — sin errores nuevos, consola limpia.
-- [ ] `npx tsc --noEmit` — tipos limpios.
-- [ ] `npm run build` — build de producción exitoso.
-- [ ] No se agrega ninguna dependencia nueva a `package.json`.
+- [x] `npm run lint` — sin errores nuevos, consola limpia.
+- [x] `npx tsc --noEmit` — tipos limpios.
+- [x] `npm run build` — build de producción exitoso.
+- [x] No se agrega ninguna dependencia nueva a `package.json`.
 
 ## Decisiones tomadas y descartadas
 

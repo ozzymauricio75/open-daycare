@@ -115,6 +115,7 @@ Importante: nunca exponer `service_role` ni secret key en clientes públicos; us
 - `spec-impl` — implementa specs aprobadas (rama `spec-NN-slug`), sin auto-commit.
 - `supabase` — tarea con Supabase (BD, Auth, Edge Functions, Storage, RLS, migraciones, CLI/MCP).
 - `supabase-postgres-best-practices` — mejores prácticas de Postgres/Supabase antes de cambiar esquema o SQL.
+- `react-best-practices` — mejores prácticas de React 19 / Next.js 16 App Router antes de escribir o cambiar componentes, hooks, rutas o archivos de UI.
 
 ## Reglas de código
 

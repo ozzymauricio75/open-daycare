@@ -10,6 +10,7 @@ import { KidsAddModal } from "@/app/_components/kids-add-modal";
 import { KidsSearch } from "@/app/_components/kids-search";
 import { ChildCard } from "@/app/_components/child-card";
 import type { Kid } from "@/app/_data/kids";
+import { padresSubtitle } from "@/app/_data/kids";
 
 type Room = { id: string; name: string };
 
@@ -326,6 +327,7 @@ export default function KidsPage() {
                   key={kid.id}
                   kid={kid}
                   href={`/kids/${kid.slug}`}
+                  padresText={padresSubtitle(kid.padresVinculados)}
                 />
               ))}
             </div>

@@ -62,7 +62,14 @@ const postKindStyles: Record<PostKind, PostKindStyle> = {
   },
 };
 
-export function PostCard({ post }: { post: Post }) {
+// ✅ comp-: tipo de props con nombre, exportado para reutilización
+export type PostCardProps = {
+  post: Post;
+};
+
+// ✅ directive-: Server Component por defecto (sin 'use client')
+// ✅ comp-: una sola responsabilidad (presentación); props tipadas
+export function PostCard({ post }: PostCardProps) {
   const style = postKindStyles[post.kind];
 
   return (
