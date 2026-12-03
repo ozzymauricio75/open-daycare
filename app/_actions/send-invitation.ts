@@ -7,6 +7,7 @@ import { Resend } from "resend";
 export type SendInvitationState = {
   error: string | null;
   errorCode: string | null;
+  submitted: boolean;
 };
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -38,7 +39,7 @@ export async function sendInvitation(
   const relationship = relationshipMap[relationshipRaw] || relationshipRaw;
 
   if (!nombre.trim() || !email.trim() || !childName.trim() || !relationship) {
-    return { error: "Completá todos los campos.", errorCode: "validation" };
+    return { error: "Completá todos los campos.", errorCode: "validation", submitted: false };
   }
 
   const cookieStore = await cookies();
@@ -51,7 +52,7 @@ export async function sendInvitation(
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return { error: "Sesión no válida. Iniciá sesión de nuevo.", errorCode: "session" };
+    return { error: "Sesión no válida. Iniciá sesión de nuevo.", errorCode: "session", submitted: false };
   }
 
   const code = generateCode();
@@ -62,6 +63,7 @@ export async function sendInvitation(
     email,
     code,
     child_name: childName,
+    full_name: nombre,
     relationship,
     inviter_user_id: user.id,
     expires_at: expiresAt,
@@ -78,12 +80,12 @@ export async function sendInvitation(
           insertError.message?.includes("does not exist")
           ? `La tabla de invitaciones no existe. Ejecutá las migraciones de Supabase. Detalle: ${detail}`
           : `No se pudo crear la invitación en la base de datos. Detalle: ${detail}`;
-    return { error: message, errorCode: "database" };
+    return { error: message, errorCode: "database", submitted: false };
   }
 
   // Enviar correo con Resend
   const { error: emailError } = await resend.emails.send({
-    from: "OpenDayCare <invitaciones@opendaycare.app>",
+    from: "OpenDayCare <onboarding@resend.dev>",
     to: [email],
     subject: `Te invitaron a seguir a ${childName} en OpenDayCare`,
     html: `
@@ -105,7 +107,7 @@ export async function sendInvitation(
               Ingresá este código al registrar tu cuenta para activar el acceso.
               Solo podrás ver el feed de ${childName}.
             </p>
-            <a href="${process.env.NEXT_PUBLIC_SUPABASE_URL}/register?code=${code}&email=${encodeURIComponent(email)}"
+            <a href="${process.env.NEXT_PUBLIC_APP_URL}/register?code=${code}&email=${encodeURIComponent(email)}"
                style="display:inline-block; background:linear-gradient(180deg,#F4977E,#EE8164); color:#fff; text-decoration:none; padding:14px 24px; border-radius:14px; font-weight:800;">
               Registrar mi cuenta
             </a>
@@ -132,8 +134,8 @@ export async function sendInvitation(
     } else if (resendMsg.includes("email") || resendMsg.includes("correo")) {
       message = "El correo de destino no es válido.";
     }
-    return { error: message, errorCode: "email" };
+    return { error: message, errorCode: "email", submitted: false };
   }
 
-  return { error: null, errorCode: null };
+  return { error: null, errorCode: null, submitted: true };
 }

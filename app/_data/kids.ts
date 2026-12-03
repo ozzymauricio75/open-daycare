@@ -1,9 +1,10 @@
 export type Padre = {
   nombre: string;
-  rol: "Mamá" | "Papá";
+  rol: "Mamá" | "Papá" | "Tutor/a";
   estado: "activa" | "pendiente";
   inicial: string;
   colorAvatar: { bg: string; text: string };
+  email?: string;
 };
 
 export type KidBadge = {
