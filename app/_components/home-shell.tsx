@@ -2,23 +2,65 @@
 
 import { useState } from "react";
 
-import { currentUser, feedPosts, room } from "@/app/_data/feed";
+import { currentUser, room } from "@/app/_data/feed";
+import { createPost, type CreatePostState } from "@/app/_actions/create-post";
+import { getPosts, type DbPost } from "@/app/_actions/get-posts";
 import { CameraIcon } from "@/app/_components/icons";
 import { PostCard } from "@/app/_components/post-card";
 import { Sidebar, type SidebarUser } from "@/app/_components/sidebar";
-import { CrearPublicacionModal } from "@/app/_components/crear-publicacion-modal";
+import {
+  CrearPublicacionModal,
+  type FormState,
+} from "@/app/_components/crear-publicacion-modal";
 
-export function HomeShell({ user }: { user?: SidebarUser }) {
+export function HomeShell({
+  user,
+  posts: initialPosts = [],
+}: {
+  user?: SidebarUser;
+  posts?: DbPost[];
+}) {
   const [nuevaPublicacionOpen, setNuevaPublicacionOpen] = useState(false);
+  const [actionState, setActionState] = useState<CreatePostState | null>(null);
+  const [publicacionGuardada, setPublicacionGuardada] = useState(false);
+  const [posts, setPosts] = useState<DbPost[]>(initialPosts);
 
   const displayName = user?.name ?? currentUser.name;
   const displayInitial = user?.initial ?? currentUser.initial;
   const firstName = displayName.split(" ")[0];
 
-  const handleNuevaPublicacion = () => setNuevaPublicacionOpen(true);
+  const handleNuevaPublicacion = () => {
+    setActionState(null);
+    setNuevaPublicacionOpen(true);
+  };
   const handleCloseNuevaPublicacion = () => setNuevaPublicacionOpen(false);
-  const handlePublishNuevaPublicacion = () => {
-    setNuevaPublicacionOpen(false);
+
+  const handlePublishNuevaPublicacion = async (form: FormState) => {
+    const fd = new FormData();
+    fd.append("kind", form.selectedType);
+    fd.append("body", form.description);
+    fd.append("audience_kids", form.selectedKids.join(","));
+    fd.append("audience_all_room", String(form.allRoom));
+    form.photos.forEach((photo) => fd.append("images", photo.file));
+
+    try {
+      const result = await createPost({ error: null }, fd);
+      setActionState(result);
+
+      if (!result.error) {
+        setNuevaPublicacionOpen(false);
+        setPublicacionGuardada(true);
+        const refreshed = await getPosts();
+        if (!refreshed.error) {
+          setPosts(refreshed.posts);
+        }
+      }
+    } catch (err) {
+      setActionState({
+        error:
+          err instanceof Error ? err.message : "Error inesperado al publicar.",
+      });
+    }
   };
 
   return (
@@ -62,7 +104,7 @@ export function HomeShell({ user }: { user?: SidebarUser }) {
           </div>
 
           <div className="flex flex-col gap-4">
-            {feedPosts.map((post) => (
+            {posts.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
           </div>
@@ -73,7 +115,39 @@ export function HomeShell({ user }: { user?: SidebarUser }) {
         open={nuevaPublicacionOpen}
         onClose={handleCloseNuevaPublicacion}
         onPublish={handlePublishNuevaPublicacion}
+        actionState={actionState}
       />
+
+      {/* Modal de confirmación: se grabó el registro */}
+      {publicacionGuardada && (
+        <>
+          <div
+            className="fixed inset-0 z-[60] bg-black/30 backdrop-blur-sm animate-backdrop-in"
+            onClick={() => setPublicacionGuardada(false)}
+          />
+          <div
+            className="fixed z-[70] top-[40px] left-1/2 -translate-x-1/2 w-full max-w-[380px] bg-[#fbf4ec] border border-[#ece0d0] rounded-[24px] shadow-[0_20px_50px_-24px_rgba(63,54,46,0.35)] flex flex-col items-center p-[30px] pb-[26px] text-center animate-panel-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#2E89A6] text-white text-[26px] mb-[14px]">
+              ✓
+            </div>
+            <h2 className="font-display font-semibold text-[18px] text-[#3F362E] mb-[6px]">
+              ¡Registro guardado!
+            </h2>
+            <p className="text-[14px] text-[#6E6359] mb-[24px]">
+              La publicación se grabó correctamente.
+            </p>
+            <button
+              type="button"
+              onClick={() => setPublicacionGuardada(false)}
+              className="px-[22px] py-[9px] rounded-[14px] bg-[#D9583C] text-white font-bold text-[14px] transition hover:bg-[#c44a33]"
+            >
+              Aceptar
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -117,6 +117,44 @@ export type Database = {
           updated_at?: string;
         };
       };
+      posts: {
+        Row: {
+          id: string;
+          daycare_id: string;
+          author_id: string;
+          kind: Database["public"]["Enums"]["post_kind"];
+          body: string;
+          image_urls: string[];
+          audience_kids: string[];
+          audience_all_room: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          daycare_id: string;
+          author_id: string;
+          kind: Database["public"]["Enums"]["post_kind"];
+          body: string;
+          image_urls?: string[];
+          audience_kids?: string[];
+          audience_all_room?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          daycare_id?: string;
+          author_id?: string;
+          kind?: Database["public"]["Enums"]["post_kind"];
+          body?: string;
+          image_urls?: string[];
+          audience_kids?: string[];
+          audience_all_room?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
     };
     Views: {
       [_ in never]: never;
@@ -126,6 +164,14 @@ export type Database = {
     };
     Enums: {
       child_status: "active" | "archived";
+      post_kind:
+        | "meal"
+        | "nap"
+        | "activity"
+        | "achievement"
+        | "mood"
+        | "photo"
+        | "announcement";
       user_role: "staff" | "parent" | "admin";
       user_status: "pending" | "active";
     };

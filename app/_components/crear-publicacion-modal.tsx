@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ImageIcon } from "@/app/_components/icons";
+import { kids } from "@/app/_data/kids";
+import type { CreatePostState } from "@/app/_actions/create-post";
 
 type AudienceMember = {
   id: string;
@@ -11,11 +13,15 @@ type AudienceMember = {
   avatarFg: string;
 };
 
-const AUDIENCE: AudienceMember[] = [
-  { id: "mateo", name: "Mateo", initial: "M", avatarBg: "#A9D9E8", avatarFg: "#1F7A93" },
-  { id: "sofia", name: "Sofía", initial: "S", avatarBg: "#F4B8CC", avatarFg: "#C44A7A" },
-  { id: "benjamin", name: "Benjamín", initial: "B", avatarBg: "#B9DEC4", avatarFg: "#3E8B62" },
-];
+// Se construye a partir de los niños ya creados (kids.ts) en vez de una
+// lista hardcodeada, para poder elegir a cada niño individualmente.
+const AUDIENCE: AudienceMember[] = kids.map((kid) => ({
+  id: kid.id,
+  name: kid.nombre,
+  initial: kid.inicial,
+  avatarBg: kid.colorAvatar.bg,
+  avatarFg: kid.colorAvatar.text,
+}));
 
 type PostType = {
   key: string;
@@ -38,9 +44,10 @@ type Photo = {
   id: string;
   url: string;
   name: string;
+  file: File;
 };
 
-type FormState = {
+export type FormState = {
   description: string;
   selectedKids: string[];
   selectedType: string;
@@ -66,13 +73,16 @@ export function CrearPublicacionModal({
   open,
   onClose,
   onPublish,
+  actionState,
 }: {
   open: boolean;
   onClose: () => void;
-  onPublish: (data: FormState) => void;
+  onPublish: (data: FormState) => void | Promise<void>;
+  actionState: CreatePostState | null;
 }) {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FieldError>(EMPTY_ERRORS);
+  const [submitting, setSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const toggleKid = useCallback(
@@ -116,6 +126,7 @@ export function CrearPublicacionModal({
         id: `${Date.now()}-${index}`,
         url: URL.createObjectURL(file),
         name: file.name,
+        file,
       }));
       setForm((prev) => ({ ...prev, photos: [...prev.photos, ...newPhotos] }));
       e.target.value = "";
@@ -136,7 +147,7 @@ export function CrearPublicacionModal({
     []
   );
 
-  const handlePublish = useCallback(() => {
+  const handlePublish = useCallback(async () => {
     const nextErrors: FieldError = { description: false };
     let hasError = false;
 
@@ -148,7 +159,9 @@ export function CrearPublicacionModal({
     setErrors(nextErrors);
     if (hasError) return;
 
-    onPublish(form);
+    setSubmitting(true);
+    await onPublish(form);
+    setSubmitting(false);
   }, [form, onPublish]);
 
   // Cierre con la tecla Esc
@@ -220,11 +233,20 @@ export function CrearPublicacionModal({
           <button
             type="button"
             onClick={handlePublish}
+            disabled={submitting}
             className="text-[15px] font-extrabold text-[#D9583C] transition hover:text-ink"
           >
             Publicar
           </button>
         </div>
+
+        {actionState?.error && (
+          <div className="px-[26px] pb-[8px]">
+            <span className="text-[12px] text-coral-deep bg-[#FBD8CC] px-[12px] py-[6px] rounded-[8px] block">
+              {actionState.error}
+            </span>
+          </div>
+        )}
 
         {/* Formulario */}
         <div className="p-[24px] pb-[26px]">
