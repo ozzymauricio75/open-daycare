@@ -1,5 +1,5 @@
 // Identificadores en inglés; copy visible en español.
-export const LOGIN_DEFAULT_EMAIL = "lucia.fernandez@gmail.com";
+export const LOGIN_DEFAULT_EMAIL = "ozzymauricio75@gmail.com";
 
 export const ACTIVATION_CHILD = {
   name: "Mateo",

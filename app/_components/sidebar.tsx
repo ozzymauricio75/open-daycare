@@ -66,7 +66,7 @@ function SidebarNav({ pathname }: { pathname: string }) {
 
         return (
           <Link
-            key={href}                              // ✅ key estable (href, no label)
+            key={label}                             // ✅ clave única por etiqueta (dos items comparten href="#")
             href={href}
             aria-current={active ? "page" : undefined}
             className={`${navItemStyles} ${
