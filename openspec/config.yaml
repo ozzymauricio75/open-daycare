@@ -1,0 +1,4 @@
+schema: spec-driven
+
+context: |
+  open-daycare es una app de guardería/crianza: conecta familias con centros de cuidado infantil y cuidadores, gestionando inscripciones, asistencia, pagos y la comunicación entre padres y personal.

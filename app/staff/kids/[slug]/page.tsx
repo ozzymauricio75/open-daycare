@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import type { Kid, Padre } from "@/app/_data/kids";
 import { currentUser } from "@/app/_data/feed";
 import { createClient } from "@/utils/supabase/server";
-import { Sidebar } from "@/app/_components/sidebar";
+import { StaffSidebar } from "@/app/_components/StaffSidebar";
 import { KidProfileClient } from "@/app/_components/kid-profile-client";
 
 // Ruta bloqueada renderizada por petición: los niños son datos dinámicos de
@@ -100,7 +100,7 @@ function toKid(c: ChildRow, padres: Padre[]): Kid {
 
 export default async function KidProfilePage({
   params,
-}: PageProps<"/kids/[slug]">) {
+}: PageProps<"/staff/kids/[slug]">) {
   const { slug } = await params;
 
   const cookieStore = await cookies();
@@ -144,10 +144,10 @@ export default async function KidProfilePage({
   if (error || !child) {
     return (
       <div className="flex min-h-screen min-w-[900px] bg-cream">
-        <Sidebar user={user} />
+        <StaffSidebar user={user} />
         <main className="h-screen min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[820px] px-10 pt-[34px] pb-20">
-            <Link href="/kids" className="text-muted font-bold text-[14px]">
+            <Link href="/staff/kids" className="text-muted font-bold text-[14px]">
               Volver a Niños
             </Link>
             <p className="mt-[20px] text-ink">Niño no encontrado</p>
@@ -245,7 +245,7 @@ export default async function KidProfilePage({
 
   return (
     <div className="flex min-h-screen min-w-[900px] bg-cream">
-      <Sidebar user={user} />
+      <StaffSidebar user={user} />
 
       <main className="h-screen min-w-0 flex-1 overflow-y-auto">
         <KidProfileClient kid={kid} />

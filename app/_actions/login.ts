@@ -16,7 +16,7 @@ export async function login(_prevState: LoginState, formData: FormData) {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
@@ -25,5 +25,22 @@ export async function login(_prevState: LoginState, formData: FormData) {
     return { error: "Credenciales inválidas. Intentá de nuevo." };
   }
 
-  redirect("/");
+  const user = data.user;
+  if (!user) {
+    return { error: "No se pudo iniciar sesión. Intentá de nuevo." };
+  }
+
+  const { data: profile } = await supabase
+    .from("users")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  // Redirección automática por rol, sin selector de ingreso.
+  // staff → /staff/feed ; parent y admin → /familia/feed.
+  if (profile?.role === "staff") {
+    redirect("/staff/feed");
+  }
+
+  redirect("/familia/feed");
 }
