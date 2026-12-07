@@ -7,7 +7,7 @@ import { createPost, type CreatePostState } from "@/app/_actions/create-post";
 import { getPosts, type DbPost } from "@/app/_actions/get-posts";
 import { CameraIcon } from "@/app/_components/icons";
 import { PostCard } from "@/app/_components/post-card";
-import { Sidebar, type SidebarUser } from "@/app/_components/sidebar";
+import { Sidebar, type SidebarProps, type SidebarUser } from "@/app/_components/sidebar";
 import {
   CrearPublicacionModal,
   type FormState,
@@ -16,10 +16,13 @@ import {
 export function HomeShell({
   user,
   posts: initialPosts = [],
+  SidebarComponent,
 }: {
   user?: SidebarUser;
   posts?: DbPost[];
+  SidebarComponent?: React.ComponentType<SidebarProps>;
 }) {
+  const SidebarToRender = SidebarComponent ?? Sidebar;
   const [nuevaPublicacionOpen, setNuevaPublicacionOpen] = useState(false);
   const [actionState, setActionState] = useState<CreatePostState | null>(null);
   const [publicacionGuardada, setPublicacionGuardada] = useState(false);
@@ -65,7 +68,7 @@ export function HomeShell({
 
   return (
     <div className="flex min-h-screen min-w-[900px] bg-cream">
-      <Sidebar user={user} onNuevaPublicacion={handleNuevaPublicacion} />
+      <SidebarToRender user={user} onNuevaPublicacion={handleNuevaPublicacion} />
 
       <main className="h-screen min-w-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[760px] px-10 pt-[34px] pb-20">

@@ -34,7 +34,7 @@ export interface SidebarProps {
 
 const navItems = [
   { label: "Feed", href: "/", icon: HomeIcon },
-  { label: "Niños", href: "/kids", icon: ChildrenIcon },
+  { label: "Niños", href: "/staff/kids", icon: ChildrenIcon },
   { label: "Avisos", href: "#", icon: BellIcon },
   { label: "Mi cuenta", href: "#", icon: UserIcon },
 ] as const;

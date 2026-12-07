@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { addChild, type AddChildState } from "@/app/_actions/add-child";
-import { Sidebar } from "@/app/_components/sidebar";
+import { StaffSidebar } from "@/app/_components/StaffSidebar";
 import { KidsPageHeader } from "@/app/_components/kids-page-header";
 import { KidsAddModal } from "@/app/_components/kids-add-modal";
 import { KidsSearch } from "@/app/_components/kids-search";
@@ -258,7 +258,7 @@ export default function KidsPage() {
   if (loading) {
     return (
       <div className="flex min-h-screen min-w-[900px] bg-cream">
-        <Sidebar />
+        <StaffSidebar />
         <main className="h-screen min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[880px] px-10 pt-[34px] pb-20">
             <p className="text-muted">Cargando…</p>
@@ -275,7 +275,7 @@ export default function KidsPage() {
   if (error) {
     return (
       <div className="flex min-h-screen min-w-[900px] bg-cream">
-        <Sidebar />
+        <StaffSidebar />
         <main className="h-screen min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[880px] px-10 pt-[34px] pb-20">
             <p className="text-coral-deep">{error}</p>
@@ -287,7 +287,7 @@ export default function KidsPage() {
 
   return (
     <div className="flex min-h-screen min-w-[900px] bg-cream">
-      <Sidebar />
+      <StaffSidebar />
 
       <main className="h-screen min-w-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[880px] px-10 pt-[34px] pb-20">
@@ -326,7 +326,7 @@ export default function KidsPage() {
                 <ChildCard
                   key={kid.id}
                   kid={kid}
-                  href={`/kids/${kid.slug}`}
+                  href={`/staff/kids/${kid.slug}`}
                   padresText={padresSubtitle(kid.padresVinculados)}
                 />
               ))}
